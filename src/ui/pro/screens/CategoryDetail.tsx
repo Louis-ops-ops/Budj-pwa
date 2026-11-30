@@ -30,11 +30,7 @@ export function CategoryDetail(): React.JSX.Element {
           <TextLink label="Annuler" onClick={actions.exitSelection} />
         </DetailTopBar>
       ) : (
-        <DetailTopBar
-          title={d.category.name}
-          onBack={actions.back}
-          action={{ icon: 'edit', label: 'Modifier la catégorie', onClick: actions.edit }}
-        />
+        <DetailTopBar title={d.category.name} onBack={actions.back} />
       )}
 
       <ProHero

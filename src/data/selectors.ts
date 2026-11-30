@@ -9,7 +9,6 @@ import {
   daysBetween,
   daysInMonth,
   dayNumber,
-  monthOf,
   monthRange,
   periodBounds,
   weekdayIndex
@@ -658,7 +657,7 @@ export function weekCharges(data: BudjData, today: string): WeekDay[] {
 /** Default selected day of the calendar: next charge day, else the first one, else today (or the 1st). */
 export function defaultCalendarDay(data: BudjData, month: string, today: string): number {
   const days = [...fixedByDay(data, month).keys()].sort((a, b) => a - b)
-  const isCurrent = month === monthOf(today)
+  const isCurrent = month === currentMonth(data, today)
   if (isCurrent) {
     const next = days.find((d) => d >= dayNumber(today))
     return next ?? dayNumber(today)

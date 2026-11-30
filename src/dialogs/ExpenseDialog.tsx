@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import type { Expense, PaymentMethod } from '../shared/types'
 import { useBudj } from '../data/store'
 import { useUi } from '../ui/uiStore'
-import { expenseImpact } from '../data/selectors'
+import { budgetMonth, expenseImpact } from '../data/selectors'
 import {
   amountTextToCents,
   centsToInput,
@@ -371,7 +371,7 @@ export function ExpenseDialog({
 
   if (isMobile) {
     const impact = category
-      ? expenseImpact(data, monthOf(date), category.id, cents[0], expense?.id)
+      ? expenseImpact(data, budgetMonth(data, date), category.id, cents[0], expense?.id)
       : null
     return (
       <Dialog
@@ -453,7 +453,7 @@ export function ExpenseDialog({
           <ImpactPreview
             categoryId={category.id}
             amount={cents[0]}
-            month={monthOf(date)}
+            month={budgetMonth(data, date)}
             excludeExpenseId={expense?.id}
           />
         ) : (
