@@ -318,12 +318,6 @@ function CategoryDetailContent({ category }: { category: Category }): React.JSX.
           label: 'Modifier la couleur',
           icon: 'categories',
           onSelect: () => openDialog({ kind: 'categoryColor', categoryId: category.id })
-        },
-        {
-          label: 'Supprimer la catégorie',
-          icon: 'delete',
-          danger: true,
-          onSelect: confirmDeleteCategory
         }
       ]
     })
@@ -346,7 +340,6 @@ function CategoryDetailContent({ category }: { category: Category }): React.JSX.
               label="Retour"
               onClick={() => navigate(-1)}
             />
-            <IconButton icon="edit" label="Modifier la catégorie" onClick={openCategoryActions} />
           </header>
         )}
 
@@ -406,7 +399,7 @@ function CategoryDetailContent({ category }: { category: Category }): React.JSX.
             <RoundAction
               icon="budget"
               label="Budget"
-              onClick={() => openDialog({ kind: 'categoryBudget', categoryId: category.id })}
+              onClick={openCategoryActions}
             />
             <RoundAction icon="move" label="Déplacer" onClick={() => setSelecting(true)} />
             <RoundAction

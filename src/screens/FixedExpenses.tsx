@@ -10,7 +10,6 @@ import {
   formatMonthYear,
   formatRelative,
   makeDay,
-  monthOf,
   todayISO,
   daysBetween
 } from '../data/dates'
@@ -40,7 +39,7 @@ export function FixedExpenses({ calendar }: { calendar?: boolean }): React.JSX.E
   // Selected day per month; defaults to the next charge day.
   const [picked, setPicked] = useState<{ month: string; day: number } | null>(null)
   const today = todayISO()
-  const isCurrent = month === monthOf(today)
+  const isCurrent = month === sel.currentMonth(data, today)
   const selectedDay =
     picked?.month === month ? picked.day : sel.defaultCalendarDay(data, month, today)
 
@@ -196,7 +195,7 @@ function FixedExpensesContent({
                       monthly={formatEuro(f.amount)}
                       yearly={formatEuro(sel.annualCost(f))}
                       onEdit={
-                        f.endMonth !== undefined && f.endMonth < monthOf(today)
+                        f.endMonth !== undefined && f.endMonth < sel.currentMonth(data, today)
                           ? undefined
                           : () => openDialog({ kind: 'fixed', fixed: f })
                       }

@@ -57,8 +57,24 @@ export function useCategoryDetail() {
     actions: {
       back: () => navigate(-1),
       add: () => openDialog({ kind: 'expense', categoryId: category.id }),
-      budget: () => openDialog({ kind: 'categoryBudget', categoryId: category.id }),
-      edit: () => openDialog({ kind: 'categoryColor', categoryId: category.id }),
+      // Budget and color share one sheet (the round « Budget » button).
+      budget: () =>
+        openDialog({
+          kind: 'actions',
+          title: category.name,
+          actions: [
+            {
+              label: 'Modifier le budget',
+              icon: 'edit',
+              onSelect: () => openDialog({ kind: 'categoryBudget', categoryId: category.id })
+            },
+            {
+              label: 'Modifier la couleur',
+              icon: 'categories',
+              onSelect: () => openDialog({ kind: 'categoryColor', categoryId: category.id })
+            }
+          ]
+        }),
       remove: () =>
         openDialog({ kind: 'deleteCategory', categoryId: category.id, onDeleted: () => navigate('/') }),
       openExpense: (expenseId: string) => {

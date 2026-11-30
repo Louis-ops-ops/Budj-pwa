@@ -6,7 +6,7 @@ import { useUi } from '../ui/uiStore'
 import * as sel from '../data/selectors'
 import { formatEuro } from '../data/money'
 import { PAYMENT_LABELS, initialOf } from '../data/format'
-import { formatDayMonth, formatLongDay, formatMonthName, monthOf, todayISO } from '../data/dates'
+import { formatDayMonth, formatLongDay, formatMonthName, todayISO } from '../data/dates'
 import { AsideColumn, MainColumn, Page } from '../layout/Page'
 import { HistoryMobile } from './HistoryMobile'
 import { useIsMobile } from '../ui/useIsMobile'
@@ -313,7 +313,7 @@ function ExpensePanel({ expense, today, onDelete }: ExpensePanelProps): React.JS
     payment !== (expense.paymentMethod ?? 'none')
   const impact =
     category && categoryId !== expense.categoryId
-      ? sel.expenseImpact(data, monthOf(date), category.id, expense.amount, expense.id)
+      ? sel.expenseImpact(data, sel.budgetMonth(data, date), category.id, expense.amount, expense.id)
       : null
 
   const save = (): void => {
