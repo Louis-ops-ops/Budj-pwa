@@ -158,7 +158,7 @@ export function ManageCategories(): React.JSX.Element {
           <Row
             leading={<Avatar color={{ bg: 'var(--feedback-success-bg)', fg: 'var(--feedback-success-fg)' }} initial="€" />}
             title="Épargne"
-            subtitle={m.savings ? 'Réservée dès le 1er' : 'Aucun objectif'}
+            subtitle={m.savings ? m.savingsReserved : 'Aucun objectif'}
             trailing={m.savings ? formatEuroShort(m.savings.goal) : '—'}
             onClick={m.actions.editGoal}
           />

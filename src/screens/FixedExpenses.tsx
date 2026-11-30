@@ -161,7 +161,7 @@ function FixedExpensesContent({
           {groups.length === 0 ? (
             <EmptyState
               title="Aucune dépense fixe"
-              message="Ajoute ton loyer, tes abonnements et tes factures : ils seront comptés dès le 1er du mois."
+              message="Ajoute ton loyer, tes abonnements et tes factures : ils seront comptés dès le début du mois."
               actionLabel="Ajouter une dépense fixe"
               onAction={() => openDialog({ kind: 'fixed' })}
             />

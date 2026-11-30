@@ -5,7 +5,7 @@ import { expensesToCsv } from '../data/csv'
 import { addMonths, formatShortDay, todayISO } from '../data/dates'
 import * as sel from '../data/selectors'
 import { useBudj } from '../data/store'
-import { exportBackup } from '../platform/backup'
+import { exportBackup, replaceWithImport, resetAll } from '../platform/backup'
 import { InvalidImportError, platform } from '../platform/storage'
 import { useUi } from '../ui/uiStore'
 import { Dialog } from '../components/Dialog'
@@ -164,8 +164,6 @@ export function ImportPreviewDialog({
   data: BudjData
   onClose(): void
 }): React.JSX.Element {
-  const replaceData = useBudj((s) => s.replaceData)
-  const toast = useUi((s) => s.toast)
   const last = data.expenses.reduce<string | null>(
     (max, e) => (max === null || e.date > max ? e.date : max),
     null
@@ -179,9 +177,8 @@ export function ImportPreviewDialog({
       title="Importer une sauvegarde ?"
       onClose={onClose}
       onSubmit={() => {
-        replaceData(data)
-        toast('Données importées')
         onClose()
+        void replaceWithImport(data)
       }}
       submitLabel="Remplacer mes données"
       cancelVisible
@@ -201,28 +198,21 @@ export function ImportPreviewDialog({
       </ListGroup>
       <Callout icon="move" tone="brand">
         L’import remplace les données actuelles de ce téléphone ({formatNumber(currentCount)}{' '}
-        dépense{currentCount > 1 ? 's' : ''}). Une copie de secours est gardée.
+        dépense{currentCount > 1 ? 's' : ''}). Tu pourras y revenir depuis Réglages.
       </Callout>
     </Dialog>
   )
 }
 
-/** Réglages › Réinitialiser l'app. Keeps data-bak, then the onboarding starts again. */
+/** Réglages › Réinitialiser l'app. Keeps data-previous, then the onboarding starts again. */
 export function ResetDialog({ onClose }: { onClose(): void }): React.JSX.Element {
-  const data = useBudj((s) => s.data)
-  const resetApp = useBudj((s) => s.resetApp)
-  const toast = useUi((s) => s.toast)
-
   return (
     <Dialog
       title="Réinitialiser l’app ?"
       onClose={onClose}
       onSubmit={() => {
-        void platform.backupNow(data).finally(() => {
-          resetApp()
-          onClose()
-          toast('Budj a été réinitialisé')
-        })
+        onClose()
+        void resetAll()
       }}
       submitLabel="Tout effacer"
       submitVariant="danger"
@@ -232,7 +222,8 @@ export function ResetDialog({ onClose }: { onClose(): void }): React.JSX.Element
         Toutes tes dépenses, catégories, fixes et réglages seront effacés de ce téléphone.
       </Callout>
       <Text variant="body-regular" color="secondary">
-        Exporte une sauvegarde avant si tu veux pouvoir les récupérer.
+        Une copie reste sur ce téléphone : tu pourras la récupérer dans Réglages. Pour la
+        garder ailleurs, exporte une sauvegarde avant.
       </Text>
       <ListGroup surface="surface">
         <MenuRow

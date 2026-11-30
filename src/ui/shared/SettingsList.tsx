@@ -3,6 +3,7 @@
 import { STYLE_ROW_ID, useSettings } from '../../features/useSettings'
 import { formatBytes } from '../../data/format'
 import { InstallHelp } from '../../components/InstallHelp'
+import { ExportReminder } from '../../components/ExportReminder'
 import { Text } from '../../components/Text'
 import { ListGroup, ListSection, MenuRow, Row, SwitchRow } from './List'
 import { isBadgeOn, toggleBadge } from '../../platform/viewport'
@@ -72,9 +73,19 @@ export function SettingsList(): React.JSX.Element {
       </ListSection>
 
       <ListSection title="Mes données">
+        {/* CLAUDE.md §3.4: no export for 30 days → the banner leads to the export. */}
+        <ExportReminder />
         <ListGroup>
           <MenuRow icon="share" label="Exporter mes données" onClick={actions.exportData} />
           <MenuRow icon="history" label="Importer une sauvegarde" onClick={actions.importData} />
+          {s.previous && (
+            <MenuRow
+              icon="clock"
+              label={s.previous.label}
+              value={s.previous.date}
+              onClick={actions.restorePrevious}
+            />
+          )}
         </ListGroup>
         <Text variant="label-regular" color="secondary">
           Tes données restent uniquement sur ce téléphone. Exporte une sauvegarde de temps en

@@ -6,12 +6,9 @@ import * as sel from '../data/selectors'
 import { formatEuro, formatEuroShort, percent } from '../data/money'
 import {
   addMonths,
-  daysInMonth,
-  dayNumber,
   formatDayMonth,
   formatMonthName,
   makeDay,
-  monthOf,
   todayISO
 } from '../data/dates'
 import { AsideColumn, Card, MainColumn, Page, Section } from '../layout/Page'
@@ -53,7 +50,7 @@ function EvolutionDesktop(): React.JSX.Element {
   const setMonth = useUi((s) => s.setMonth)
   const navigate = useNavigate()
   const today = todayISO()
-  const current = monthOf(today)
+  const current = sel.currentMonth(data, today)
 
   const series = sel.savingsSeries(data, today)
   const [picked, setPicked] = useState<string | null>(null)
@@ -64,7 +61,7 @@ function EvolutionDesktop(): React.JSX.Element {
   const budget = sel.monthBudget(data, current)
   const engaged = sel.monthSpent(data, current)
   const remaining = sel.globalRemaining(data, current)
-  const daysLeft = daysInMonth(current) - dayNumber(today) + 1
+  const daysLeft = sel.daysLeft(data, current, today)
 
   const currentCard = (
     <Card compact label={`${capitalize(formatMonthName(current))} en cours`}>

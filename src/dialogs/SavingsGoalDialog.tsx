@@ -73,7 +73,7 @@ export function SavingsGoalDialog({ onClose }: { onClose(): void }): React.JSX.E
 
       <Text variant="label-regular" color="secondary">
         {next > 0
-          ? 'L’épargne est réservée dès le 1er, comme une dépense fixe : ton restant en tient déjà compte. Objectif tenu tant que le restant reste positif.'
+          ? 'L’épargne est réservée dès le début du mois, comme une dépense fixe : ton restant en tient déjà compte. Objectif tenu tant que le restant reste positif.'
           : 'Sans objectif, rien n’est mis de côté au début du mois.'}
       </Text>
     </Dialog>

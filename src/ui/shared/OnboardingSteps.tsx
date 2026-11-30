@@ -72,7 +72,7 @@ export function BudgetStep({ o }: { o: Onboarding }): React.JSX.Element {
           />
         </div>
         <Text variant="label-regular" color="secondary" as="p" className={styles.cardHint}>
-          Laisse vide pour garder la suggestion (5 % de ton budget). Réservé dès le 1er, comme une
+          Laisse vide pour garder la suggestion (5 % de ton budget). Réservé dès le début du mois, comme une
           dépense fixe.
         </Text>
       </section>

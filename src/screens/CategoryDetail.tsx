@@ -7,12 +7,9 @@ import * as sel from '../data/selectors'
 import { formatEuro, formatEuroFloor, formatEuroShort, percent } from '../data/money'
 import { PAYMENT_LABELS, formatExpenseDate } from '../data/format'
 import {
-  daysInMonth,
   formatDayMonth,
   formatMonthName,
   formatMonthShort,
-  makeDay,
-  monthOf,
   addMonths,
   todayISO
 } from '../data/dates'
@@ -68,13 +65,13 @@ function CategoryDetailContent({ category }: { category: Category }): React.JSX.
   const [showAll, setShowAll] = useState(false)
 
   const today = todayISO()
-  const isCurrent = month === monthOf(today)
+  const isCurrent = month === sel.currentMonth(data, today)
   const status = sel.categoryStatus(data, month, category)
   const pace = sel.categoryDailyPace(data, month, today, category)
   const expenses = sel.categoryExpenses(data, month, category.id)
   const stats = sel.expenseStats(expenses)
   const history = sel.categoryHistory(data, category, month, today)
-  const lastDay = makeDay(month, daysInMonth(month))
+  const lastDay = sel.monthBounds(data, month).last
   const paint = categoryPaint(category)
   const fg = paint.fg
 

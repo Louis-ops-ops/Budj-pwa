@@ -165,7 +165,9 @@ export function Dialog({
 
   const submit = (e: FormEvent): void => {
     e.preventDefault()
-    if (!submitDisabled) onSubmit?.()
+    // While the exit animation plays, Enter still reaches the form: submitting
+    // again would save twice (the overlay only blocks pointer events).
+    if (!submitDisabled && !closing) onSubmit?.()
   }
 
   return createPortal(

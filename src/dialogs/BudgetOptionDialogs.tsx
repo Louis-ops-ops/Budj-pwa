@@ -36,8 +36,8 @@ export function MonthStartDialog({ onClose }: { onClose(): void }): React.JSX.El
     >
       <SelectField label="Ton mois budgétaire commence" value={day} options={DAYS} onChange={setDay} />
       <Text variant="label-regular" color="secondary">
-        Pratique si ton salaire tombe en fin de mois : avec le 25, ton mois de novembre va du 25
-        novembre au 24 décembre. Tes dépenses passées sont reclassées en conséquence.
+        Pratique si ton salaire tombe en fin de mois : avec le 28, ton mois de décembre va du 28
+        novembre au 27 décembre. Tes dépenses passées sont reclassées en conséquence.
       </Text>
     </Dialog>
   )

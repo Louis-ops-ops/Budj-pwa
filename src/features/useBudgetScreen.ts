@@ -51,7 +51,7 @@ export function useBudgetScreen() {
       paint: SAVINGS_PAINT,
       amount: breakdown.savings,
       share: share(breakdown.savings),
-      detail: breakdown.savings > 0 ? 'Réservée dès le 1er' : 'Aucun objectif',
+      detail: breakdown.savings > 0 ? sel.savingsReservedLabel(data) : 'Aucun objectif',
       onClick: () => openDialog({ kind: 'savingsGoal' })
     },
     ...sel.orderedCategories(data).map((c) => ({

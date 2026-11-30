@@ -11,7 +11,7 @@ export const isStandalone = (): boolean =>
   window.matchMedia('(display-mode: standalone)').matches
 
 // iPadOS presents itself as a Mac, touch tells them apart.
-const isIos = (): boolean =>
+export const isIos = (): boolean =>
   /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
 

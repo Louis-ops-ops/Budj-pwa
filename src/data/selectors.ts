@@ -9,7 +9,6 @@ import {
   daysBetween,
   daysInMonth,
   dayNumber,
-  makeDay,
   monthOf,
   monthRange,
   periodBounds,
@@ -22,6 +21,12 @@ const sum = (values: number[]): number => values.reduce((a, b) => a + b, 0)
 
 /** First day of the budget month (Réglages › Début du mois). */
 export const startDay = (data: BudjData): number => data.settings.monthStartDay
+
+/** « Réservée dès le 28 »: the savings are set aside on the first day of the budget month. */
+export const savingsReservedLabel = (data: BudjData): string => {
+  const day = startDay(data)
+  return `Réservée dès le ${day === 1 ? '1er' : day}`
+}
 
 /** Budget month a day belongs to. */
 export const budgetMonth = (data: BudjData, day: string): string =>
@@ -734,7 +739,7 @@ export interface PaidFixedEntry {
 export function paidFixedEntries(data: BudjData, month: string, today: string): PaidFixedEntry[] {
   return paidFixed(data, month, today).map((fixed) => ({
     fixed,
-    date: makeDay(month, chargeDay(fixed, month))
+    date: chargeDate(data, fixed, month)
   }))
 }
 
