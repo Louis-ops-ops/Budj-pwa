@@ -32,6 +32,7 @@ export function useManageCategories() {
 
   return {
     categories,
+    savingsReserved: sel.savingsReservedLabel(data),
     breakdown,
     allocated: breakdown.budget - breakdown.toAllocate,
     savings:

@@ -33,26 +33,36 @@ export function monthRange(from: string, to: string): string[] {
 }
 
 /**
- * Budget month a day belongs to when the month starts on `startDay` (1–28).
- * With 5: from the 5th to the 4th of the next month, named after the first one.
+ * A budget month starting on `startDay` (1–28) is named after the calendar
+ * month that holds most of its days: from the 5th, « novembre » runs from
+ * 5 Nov to 4 Dec; from the 28th (pay day at the end of the month),
+ * « décembre » runs from 28 Nov to 27 Dec.
  */
+function nameShift(startDay: number): number {
+  return startDay > 15 ? 1 : 0
+}
+
+/** Budget month a day belongs to when the month starts on `startDay` (1–28). */
 export function budgetMonthOf(day: string, startDay = 1): string {
-  return dayNumber(day) >= startDay ? monthOf(day) : addMonths(monthOf(day), -1)
+  const startMonth = dayNumber(day) >= startDay ? monthOf(day) : addMonths(monthOf(day), -1)
+  return addMonths(startMonth, nameShift(startDay))
 }
 
 /** First and last day of a budget month. */
 export function periodBounds(month: string, startDay = 1): { first: string; last: string } {
-  const first = makeDay(month, startDay)
-  if (startDay === 1) return { first, last: makeDay(month, daysInMonth(month)) }
-  return { first, last: makeDay(addMonths(month, 1), startDay - 1) }
+  if (startDay === 1) return { first: makeDay(month, 1), last: makeDay(month, daysInMonth(month)) }
+  const startMonth = addMonths(month, -nameShift(startDay))
+  return { first: makeDay(startMonth, startDay), last: makeDay(addMonths(startMonth, 1), startDay - 1) }
 }
 
 /**
  * Date a fixed expense charged on `dayOfMonth` falls on within a budget month.
- * Days before the start day belong to the next calendar month; 31 → last day of shorter months.
+ * Days before the start day fall in the calendar month after the one it
+ * starts in; 31 → last day of shorter months.
  */
 export function chargeDateIn(month: string, dayOfMonth: number, startDay = 1): string {
-  const calendar = dayOfMonth >= startDay ? month : addMonths(month, 1)
+  const startMonth = addMonths(month, -nameShift(startDay))
+  const calendar = dayOfMonth >= startDay ? startMonth : addMonths(startMonth, 1)
   return makeDay(calendar, Math.min(dayOfMonth, daysInMonth(calendar)))
 }
 

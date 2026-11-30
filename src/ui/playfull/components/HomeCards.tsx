@@ -61,7 +61,7 @@ export function SavingsGoalCard({
     detail ??
     (atRisk
       ? `${formatEuroFloor(savings.shortfall)} de dépassement · à surveiller`
-      : 'Réservés dès le 1er · objectif tenu')
+      : 'Réservés dès le début du mois · objectif tenu')
   const Tag = onClick ? 'button' : 'div'
   return (
     <Tag
@@ -98,7 +98,7 @@ export function SavingsInvite({ onClick }: { onClick(): void }): React.JSX.Eleme
         Définir un objectif d’épargne
       </Text>
       <Text variant="label-regular" as="span" color="secondary">
-        Il est mis de côté dès le 1er, comme une dépense fixe.
+        Il est mis de côté dès le début du mois, comme une dépense fixe.
       </Text>
     </button>
   )

@@ -5,7 +5,9 @@ import { useNavigate } from 'react-router'
 import type { ThemeSetting, UiStyle } from '../shared/types'
 import { useBudj } from '../data/store'
 import { pickImport } from '../dialogs/SettingsDialogs'
-import { platform, type StorageStatus } from '../platform/storage'
+import { platform, type PreviousReason, type StorageStatus } from '../platform/storage'
+import { restorePrevious } from '../platform/backup'
+import { formatDayMonth, todayISO } from '../data/dates'
 import { changeTheme, getThemeSetting } from '../platform/theme'
 import { useUi } from '../ui/uiStore'
 
@@ -16,6 +18,13 @@ const THEME_LABELS: Record<ThemeSetting, string> = {
 }
 
 const STYLE_LABELS: Record<UiStyle, string> = { playfull: 'Playfull', pro: 'Pro' }
+
+/** Réglages › Mes données: what bringing back the kept copy undoes. */
+const PREVIOUS_LABELS: Record<PreviousReason, string> = {
+  import: 'Annuler le dernier import',
+  reset: 'Récupérer les données effacées',
+  restore: 'Annuler la restauration'
+}
 
 /** The style row keeps the focus when the other style's screen replaces this one (v3 §9). */
 let focusStyleRow = false
@@ -28,6 +37,9 @@ export function useSettings() {
   const navigate = useNavigate()
   const [theme, setTheme] = useState<ThemeSetting>(getThemeSetting)
   const [status, setStatus] = useState<StorageStatus | null>(null)
+  // Copy kept before the last import / reset / restore (read again when the data change).
+  const data = useBudj((s) => s.data)
+  const [previous, setPrevious] = useState<{ day: string; reason: PreviousReason } | null>(null)
 
   useEffect(() => {
     void platform.getStorageStatus().then(setStatus)
@@ -36,6 +48,17 @@ export function useSettings() {
       document.getElementById(STYLE_ROW_ID)?.querySelector('button')?.focus()
     }
   }, [])
+
+  useEffect(() => {
+    let live = true
+    platform.getPrevious().then(
+      (p) => live && setPrevious(p && { day: todayISO(new Date(p.at)), reason: p.reason }),
+      () => live && setPrevious(null)
+    )
+    return () => {
+      live = false
+    }
+  }, [data])
 
   const pro = settings.uiStyle === 'pro'
   const reminders = settings.reminders
@@ -49,6 +72,10 @@ export function useSettings() {
     styleLabel: STYLE_LABELS[settings.uiStyle],
     version: __APP_VERSION__,
     viewport: viewportLines(),
+    previous: previous && {
+      label: PREVIOUS_LABELS[previous.reason],
+      date: formatDayMonth(previous.day)
+    },
     actions: {
       back: () => navigate(-1),
       setReminder: (patch: Partial<typeof reminders>) =>
@@ -89,6 +116,16 @@ export function useSettings() {
         }),
       exportData: () => openDialog({ kind: 'export' }),
       importData: () => void pickImport(),
+      restorePrevious: () =>
+        previous &&
+        openDialog({
+          kind: 'confirm',
+          title: `Revenir aux données du ${formatDayMonth(previous.day)} ?`,
+          message:
+            'Tes données actuelles seront gardées à leur place : tu pourras y revenir de la même façon.',
+          confirmLabel: 'Revenir à ces données',
+          onConfirm: () => void restorePrevious()
+        }),
       reset: () => openDialog({ kind: 'reset' })
     }
   }

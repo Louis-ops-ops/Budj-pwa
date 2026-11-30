@@ -3,7 +3,7 @@ import type { FixedExpense } from '../shared/types'
 import { useBudj } from '../data/store'
 import { useUi } from '../ui/uiStore'
 import { amountTextToCents, centsToInput, formatEuro } from '../data/money'
-import { monthOf, todayISO } from '../data/dates'
+import { todayISO } from '../data/dates'
 import { Dialog } from '../components/Dialog'
 import { AmountInput } from '../components/AmountInput'
 import { AddChip, CategoryChip, ChipList } from '../components/Chip'
@@ -21,6 +21,7 @@ import {
   TextRow,
   ValueRow
 } from '../ui/shared/SheetParts'
+import { currentMonth } from '../data/selectors'
 import styles from './Dialogs.module.css'
 
 const DAYS = Array.from({ length: 31 }, (_, i) => ({
@@ -76,11 +77,11 @@ export function FixedExpenseDialog({
   }
 
   // Already counted in a past month: changes apply from this month on.
-  const hasHistory = fixed !== undefined && fixed.startMonth < monthOf(todayISO())
+  const hasHistory = fixed !== undefined && fixed.startMonth < currentMonth(data, todayISO())
 
   const remove = (): void => {
     if (!fixed) return
-    const counted = fixed.startMonth < monthOf(todayISO())
+    const counted = fixed.startMonth < currentMonth(data, todayISO())
     openDialog({
       kind: 'confirm',
       title: `Supprimer ${fixed.label} ?`,

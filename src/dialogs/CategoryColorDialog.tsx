@@ -3,8 +3,8 @@ import { useBudj } from '../data/store'
 import { useUi } from '../ui/uiStore'
 import { categoryPaint } from '../data/colors'
 import { formatEuro, formatEuroShort } from '../data/money'
-import { monthOf, todayISO } from '../data/dates'
-import { categoryStatus } from '../data/selectors'
+import { todayISO } from '../data/dates'
+import { categoryStatus, currentMonth } from '../data/selectors'
 import { Dialog } from '../components/Dialog'
 import { CategoryRow } from '../components/CategoryRow'
 import { ColorSwatchPicker, type ColorChoice } from '../components/ColorSwatchPicker'
@@ -31,7 +31,7 @@ export function CategoryColorDialog({
   }))
 
   if (!category) return null
-  const status = categoryStatus(data, monthOf(todayISO()), category)
+  const status = categoryStatus(data, currentMonth(data, todayISO()), category)
   const unchanged = choice.color === category.color && choice.customHue === category.customHue
 
   const submit = (): void => {

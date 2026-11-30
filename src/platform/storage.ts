@@ -18,8 +18,13 @@ export interface BudjPlatform {
   importData(): Promise<BudjData | null>
   /** Delivers any file through the share sheet or a download (CSV export). */
   exportFile(file: File): Promise<boolean>
-  /** Copies data into data-bak right away (before a reset). */
-  backupNow(data: BudjData): Promise<void>
+  /**
+   * Keeps `data` aside before an import, a reset or a restore replaces it.
+   * Unlike data-bak, this copy is never rotated: it stays until the next replacement.
+   */
+  keepPrevious(data: BudjData, reason: PreviousReason): Promise<void>
+  /** The copy kept by keepPrevious, if any. */
+  getPrevious(): Promise<PreviousData | null>
   getTheme(): Promise<ThemeSetting>
   setTheme(theme: ThemeSetting): Promise<void>
   getStorageStatus(): Promise<StorageStatus>
@@ -33,6 +38,16 @@ export interface BudjPlatform {
   restoredFromBackup(): boolean
   /** Calls back when another tab or window saved. Returns the unsubscribe function. */
   onExternalChange(callback: () => void): () => void
+}
+
+/** What replaced the data kept in data-previous. */
+export type PreviousReason = 'import' | 'reset' | 'restore'
+
+export interface PreviousData {
+  data: BudjData
+  /** ISO 8601, when it was set aside. */
+  at: string
+  reason: PreviousReason
 }
 
 /** IndexedDB cannot be opened or written to. */
@@ -49,10 +64,14 @@ interface Meta {
   exportReminderHiddenAt?: string
   /** Last day each in-app reminder was shown (v3 §5.3). */
   lastSeenReminders?: Record<string, string>
+  /** When and why data-previous was written. */
+  previousAt?: string
+  previousReason?: PreviousReason
 }
 
 const DB_NAME = 'budj'
 const STORE = 'kv'
+const PREVIOUS = 'data-previous'
 const CHANNEL = 'budj'
 const CORRUPT_PREFIX = 'data-corrupt-'
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -137,10 +156,18 @@ export function createPlatform(pickFile = pickJsonFile, deliverFile = deliverBac
     await Promise.all([tx.store.put(value, key), tx.done])
   }
 
-  const updateMeta = async (changes: Partial<Meta>): Promise<void> => {
+  /** Read and write in one transaction: two updates at once cannot drop each other's field. */
+  const updateMeta = async (
+    changes: Partial<Meta> | ((meta: Meta | undefined) => Partial<Meta>),
+    extra?: { key: string; value: unknown }
+  ): Promise<void> => {
     const db = await open()
-    const meta = await db.get(STORE, 'meta')
-    await write('meta', { ...meta, ...changes })
+    const tx = db.transaction(STORE, 'readwrite', { durability: 'strict' })
+    const meta = (await tx.store.get('meta')) as Meta | undefined
+    const patch = typeof changes === 'function' ? changes(meta) : changes
+    if (extra) await tx.store.put(extra.value, extra.key)
+    await tx.store.put({ ...meta, ...patch }, 'meta')
+    await tx.done
   }
 
   const load = async (): Promise<BudjData | null> => {
@@ -226,14 +253,12 @@ export function createPlatform(pickFile = pickJsonFile, deliverFile = deliverBac
       return { ok, filename }
     },
 
+    // Only reads the file: the current data are kept aside (keepPrevious) once
+    // the user confirms, not when a file is merely previewed.
     async importData() {
       const text = await pickFile()
       if (text === null) return null
-      const data = parseBackup(text)
-      const db = await open()
-      const current = migrate(await db.get(STORE, 'data'))
-      if (current) await write('data-bak', current)
-      return data
+      return parseBackup(text)
     },
 
     async exportFile(file) {
@@ -242,9 +267,23 @@ export function createPlatform(pickFile = pickJsonFile, deliverFile = deliverBac
       return ok
     },
 
-    async backupNow(data) {
-      await write('data-bak', data)
-      await updateMeta({ lastBackupAt: new Date().toISOString() })
+    async keepPrevious(data, reason) {
+      await updateMeta(
+        { previousAt: new Date().toISOString(), previousReason: reason },
+        { key: PREVIOUS, value: data }
+      )
+    },
+
+    async getPrevious() {
+      const db = await open()
+      const tx = db.transaction(STORE, 'readonly')
+      const [raw, meta] = await Promise.all([
+        tx.store.get(PREVIOUS),
+        tx.store.get('meta') as Promise<Meta | undefined>
+      ])
+      const data = migrate(raw)
+      if (!data || !meta?.previousAt || !meta.previousReason) return null
+      return { data, at: meta.previousAt, reason: meta.previousReason }
     },
 
     async getTheme() {
@@ -294,9 +333,9 @@ export function createPlatform(pickFile = pickJsonFile, deliverFile = deliverBac
     },
 
     async markReminderSeen(kind, day) {
-      const db = await open()
-      const meta: Meta | undefined = await db.get(STORE, 'meta')
-      await updateMeta({ lastSeenReminders: { ...meta?.lastSeenReminders, [kind]: day } })
+      await updateMeta((meta) => ({
+        lastSeenReminders: { ...meta?.lastSeenReminders, [kind]: day }
+      }))
     },
 
     restoredFromBackup: () => restored,

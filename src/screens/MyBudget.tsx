@@ -4,13 +4,11 @@ import { useUi } from '../ui/uiStore'
 import * as sel from '../data/selectors'
 import { formatEuro, formatEuroFloor, formatEuroShort, percent } from '../data/money'
 import {
-  daysInMonth,
   formatDayMonth,
   formatLongDay,
   formatMonthName,
   formatRelative,
   formatShortDay,
-  makeDay,
   monthOf,
   todayISO
 } from '../data/dates'
@@ -43,7 +41,7 @@ export function MyBudget(): React.JSX.Element {
   if (isMobile) return <MyBudgetMobile />
 
   const today = todayISO()
-  const isCurrent = month === monthOf(today)
+  const isCurrent = month === sel.currentMonth(data, today)
   const remaining = sel.globalRemaining(data, month)
   const gauge = sel.budgetGauge(data, month)
   const pace = sel.dailyPace(data, month, today)
@@ -54,7 +52,7 @@ export function MyBudget(): React.JSX.Element {
   const upcoming = sel.upcomingCharges(data, today)
   const upcomingThisMonth = upcoming.filter((u) => !u.nextMonth)
   const upcomingSum = upcomingThisMonth.reduce((a, u) => a + u.fixed.amount, 0)
-  const lastDay = makeDay(monthOf(today), daysInMonth(monthOf(today)))
+  const lastDay = sel.monthBounds(data, sel.currentMonth(data, today)).last
   const firstNext = upcoming.findIndex((u) => u.nextMonth)
 
   const figureLabel =

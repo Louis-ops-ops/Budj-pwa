@@ -49,7 +49,7 @@ export function MyBudget(): React.JSX.Element {
               paint={SAVINGS}
               initial="€"
               title="Épargne"
-              subtitle="Réservée dès le 1er"
+              subtitle={home.savingsReserved}
               amount={formatEuroShort(home.savings.expected)}
               amountTone={home.savings.status === 'onTrack' ? 'success' : 'danger'}
               detail={home.savings.status === 'onTrack' ? 'objectif tenu' : 'à surveiller'}

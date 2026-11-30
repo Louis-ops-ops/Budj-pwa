@@ -36,6 +36,7 @@ export function useHome() {
 
   return {
     data,
+    savingsReserved: sel.savingsReservedLabel(data),
     today,
     month,
     budget: sel.monthBudget(data, month),

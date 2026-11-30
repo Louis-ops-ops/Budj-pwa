@@ -38,7 +38,7 @@ interface BudjState {
   setSavingsGoal(amount: number): void
   updateSettings(patch: Partial<Settings>): void
   reorderCategories(ids: string[]): void
-  /** Réglages › Réinitialiser: empties the data (data-bak is kept), back to the onboarding. */
+  /** Empties the data, back to the onboarding. Use resetAll (platform/backup) to keep a copy. */
   resetApp(): void
   addExpenses(expenses: Omit<Expense, 'id' | 'updatedAt'>[]): void
   updateExpense(expense: Expense): void
@@ -58,6 +58,14 @@ const nowISO = (): string => new Date().toISOString()
 
 let loading = false
 
+/**
+ * Screens with a month picker open on the budget month containing today. The
+ * calendar month is wrong when the month starts after the 1st (Début du mois).
+ */
+function showCurrentMonth(data: BudjData): void {
+  useUi.getState().setMonth(currentMonth(data, todayISO()))
+}
+
 export const useBudj = create<BudjState>()((set, get) => {
   const apply = (fn: (data: BudjData) => BudjData): void => {
     const prev = get().data
@@ -73,9 +81,10 @@ export const useBudj = create<BudjState>()((set, get) => {
       if (loading) return
       loading = true
       try {
-        const data = await platform.loadData()
-        set({ data: data ?? m.emptyData(), ready: true })
-        if (data?.onboardingDone) void platform.requestPersistence()
+        const data = (await platform.loadData()) ?? m.emptyData()
+        showCurrentMonth(data)
+        set({ data, ready: true })
+        if (data.onboardingDone) void platform.requestPersistence()
         if (platform.restoredFromBackup()) {
           useUi.getState().toast('Tes données ont été restaurées depuis la sauvegarde interne')
         }
@@ -86,6 +95,7 @@ export const useBudj = create<BudjState>()((set, get) => {
     },
 
     replaceData(data) {
+      showCurrentMonth(data)
       set({ data, storageIssue: null })
     },
 
@@ -156,6 +166,7 @@ export const useBudj = create<BudjState>()((set, get) => {
 
     updateSettings(patch) {
       apply((d) => m.updateSettings(d, patch))
+      if (patch.monthStartDay !== undefined) showCurrentMonth(get().data)
     },
 
     reorderCategories(ids) {
